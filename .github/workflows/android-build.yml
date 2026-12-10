@@ -1,0 +1,44 @@
+
+name: Zenrova Android Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Zenrova APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare Android project
+        working-directory: zenrova_android_source/zenrova_app
+        run: |
+          if [ ! -d android ]; then
+            flutter create . --platforms=android --project-name zenrova
+          fi
+
+      - name: Get Flutter dependencies
+        working-directory: zenrova_android_source/zenrova_app
+        run: flutter pub get
+
+      - name: Build debug APK
+        working-directory: zenrova_android_source/zenrova_app
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zenrova-Android-APK
+          path: zenrova_android_source/zenrova_app/build/app/outputs/flutter-apk/app-debug.apk
